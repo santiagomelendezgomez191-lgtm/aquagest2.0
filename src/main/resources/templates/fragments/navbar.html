@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navbar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/css/aquagest.css}">
+<nav class="navbar navbar-expand-xl navbar-dark navbar-aqua">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}"><span class="dot"></span>AquaGest <span class="fw-normal opacity-75 d-none d-sm-inline">· Poseidón Splash</span></a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav me-auto mt-3 mt-xl-0 gap-xl-1" id="mainNav">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/cartelera}">Cartelera</a></li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/dashboard}">Dashboard</a></li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/usuarios}">Usuarios</a></li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/atracciones}">Atracciones</a></li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')"><a class="nav-link" th:href="@{/admin/planes}">Planes</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('TAQUILLERO','ADMIN')"><a class="nav-link" th:href="@{/taquilla}">Taquilla</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('OPERADOR','ADMIN')"><a class="nav-link" th:href="@{/operador}">Aforo</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('CAJERO_POS','ADMIN')"><a class="nav-link" th:href="@{/pos}">Punto de Venta</a></li>
+                <li class="nav-item" sec:authorize="hasAnyRole('VISITANTE','ADMIN')"><a class="nav-link" th:href="@{/visitante/reservas}">Mis Reservas</a></li>
+            </ul>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="user-pill" sec:authorize="isAuthenticated()"><span class="avatar" data-avatar>?</span><span data-username sec:authentication="name"></span></span>
+                <a class="btn btn-sm btn-nav-login px-3" sec:authorize="!isAuthenticated()" th:href="@{/login}">Iniciar sesión</a>
+                <a class="btn btn-sm btn-nav-signup px-3" sec:authorize="!isAuthenticated()" th:href="@{/registro}">Registrarse</a>
+                <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="m-0">
+                    <button class="btn btn-sm btn-nav-out px-3" type="submit">Salir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+<script th:src="@{/js/app.js}" defer></script>
+</header>
+</body>
+</html>

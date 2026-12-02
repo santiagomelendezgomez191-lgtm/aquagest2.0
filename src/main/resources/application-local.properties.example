@@ -1,0 +1,8 @@
+# Copia este archivo como 'application-local.properties' (ignorado por Git)
+# y activa el perfil con: --spring.profiles.active=local o spring.profiles.active=local
+
+spring.datasource.username=root
+spring.datasource.password=
+
+spring.mail.username=tu_correo@gmail.com
+spring.mail.password=tu_contraseña_de_aplicacion

@@ -1,0 +1,23 @@
+# Compilados y Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.jar
+*.war
+
+# Archivos locales de Eclipse / Spring Tool Suite
+.project
+.classpath
+.settings/
+.apt_generated/
+.factorypath
+
+# Configuraciones locales sensibles
+application-local.properties
+.env
+
+# Otros IDEs y sistema operativo
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

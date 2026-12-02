@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Poseidón Splash Resort | Parque acuático</title>
+    <meta name="description" content="Toboganes, olas y pasadías en Poseidón Splash Resort. Crea tu cuenta y reserva tu día de diversión.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="ag-flush">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- HERO -->
+<section class="hero">
+    <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+    <div class="container position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="eyebrow">🌊 Parque acuático · Poseidón Splash Resort</span>
+                <h1>Un día entero de <em>olas</em>, adrenalina y sol.</h1>
+                <p class="lead">Reserva tu pasadía en línea, entra con tu manilla y paga todo desde un solo saldo. Sin filas, sin efectivo, sin complicaciones.</p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a th:href="@{/registro}" class="btn btn-ag btn-lg">Reservar mi pasadía</a>
+                    <a href="#atracciones" class="btn btn-ag-ghost btn-lg">Ver atracciones</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-card">
+                    <div class="row text-center g-3">
+                        <div class="col-6"><div class="big" th:text="${#lists.size(atracciones)}">4</div><small>atracciones</small></div>
+                        <div class="col-6"><div class="big" th:text="${#lists.size(planes)}">3</div><small>planes de pasadía</small></div>
+                        <div class="col-12"><hr class="my-1 border-light opacity-25"><small>Manilla con QR + saldo para comer y comprar dentro del parque.</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="wave" aria-hidden="true">
+        <svg viewBox="0 0 2880 90" preserveAspectRatio="none"><path fill="#f5fafc" d="M0 45 C240 90 480 0 720 45 C960 90 1200 0 1440 45 C1680 90 1920 0 2160 45 C2400 90 2640 0 2880 45 L2880 90 L0 90Z"/></svg>
+    </div>
+</section>
+
+<!-- ATRACCIONES -->
+<section class="section" id="atracciones">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-kicker">Atracciones</div>
+            <h2 class="section-title">Para todos los valientes (y los que no tanto)</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3" th:each="a : ${atracciones}">
+                <div class="ride-card">
+                    <div class="ride-icon" th:text="${a.estaturaMinima ge 1.3} ? '🎢' : (${a.estaturaMinima le 0.9} ? '🏴‍☠️' : '🌊')">🌊</div>
+                    <span class="chip" th:classappend="${a.estado == 'ACTIVO'} ? 'ok' : 'warn'" th:text="${a.estado == 'ACTIVO'} ? 'Abierta' : ${a.estado}">Abierta</span>
+                    <h3 class="h5 mt-2" th:text="${a.nombre}">Atracción</h3>
+                    <p class="small text-muted" th:text="${a.descripcion}">Descripción</p>
+                    <div class="small"><strong>Estatura mín.:</strong> <span th:text="${#numbers.formatDecimal(a.estaturaMinima,1,2)}">1.00</span> m</div>
+                    <div class="small"><strong>Capacidad:</strong> <span th:text="${a.capacidadHora}">60</span> personas/hora</div>
+                </div>
+            </div>
+        </div>
+        <p class="text-center text-muted mt-4" th:if="${#lists.isEmpty(atracciones)}">Pronto publicaremos nuestras atracciones.</p>
+    </div>
+</section>
+
+<!-- PLANES -->
+<section class="section pt-0" id="planes">
+    <div class="container">
+        <div class="text-center mb-5">
+            <div class="section-kicker">Planes de pasadía</div>
+            <h2 class="section-title">Elige cómo quieres vivir el día</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-6 col-lg-4" th:each="p, st : ${planes}">
+                <div class="plan-card" th:classappend="${st.index == 0} ? 'featured'">
+                    <span class="badge-top" th:if="${st.index == 0}">Más completo</span>
+                    <h3 class="h4" th:text="${p.nombrePlan}">Plan</h3>
+                    <p class="text-muted flex-grow-1" th:text="${p.descripcion}">Descripción</p>
+                    <div class="price">$<span th:text="${#numbers.formatDecimal(p.precioBase,1,'POINT',0,'COMMA')}">95.000</span></div>
+                    <div class="small text-muted mb-3">+ IVA (<span th:text="${#numbers.formatDecimal(p.porcentajeIva,1,0)}">19</span>%) por persona</div>
+                    <a th:href="@{/registro}" class="btn" th:classappend="${st.index == 0} ? 'btn-ag' : 'btn-ag-sea'">Reservar este plan</a>
+                </div>
+            </div>
+        </div>
+        <p class="text-center text-muted mt-4" th:if="${#lists.isEmpty(planes)}">Pronto publicaremos nuestros planes.</p>
+    </div>
+</section>
+
+<!-- CÓMO FUNCIONA -->
+<section class="section" style="background:#fff">
+    <div class="container">
+        <div class="text-center mb-4">
+            <div class="section-kicker">Cómo funciona</div>
+            <h2 class="section-title">Tres pasos y a mojarse</h2>
+        </div>
+        <div class="row">
+            <div class="col-md-4 step"><div class="n">1</div><h3 class="h5">Crea tu cuenta</h3><p class="text-muted">Regístrate gratis con tu correo en menos de un minuto.</p></div>
+            <div class="col-md-4 step"><div class="n">2</div><h3 class="h5">Reserva tu plan</h3><p class="text-muted">Escoge el pasadía que prefieras y consulta tus reservas cuando quieras.</p></div>
+            <div class="col-md-4 step"><div class="n">3</div><h3 class="h5">Entra con tu manilla</h3><p class="text-muted">Recibe tu manilla con QR y úsala para ingresar y pagar dentro del parque.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section">
+    <div class="container">
+        <div class="cta-band">
+            <h2 class="section-title text-white">¿Listo para el chapuzón?</h2>
+            <p class="mb-4 opacity-90">Crea tu cuenta y asegura tu lugar en Poseidón Splash Resort.</p>
+            <a th:href="@{/registro}" class="btn btn-light btn-lg rounded-pill fw-bold px-4 me-2">Crear cuenta</a>
+            <a th:href="@{/login}" class="btn btn-ag-ghost btn-lg">Ya tengo cuenta</a>
+        </div>
+    </div>
+</section>
+
+<footer class="footer-aqua">
+    <div class="container d-flex flex-wrap justify-content-between gap-2">
+        <span>© <span th:text="${#dates.year(#dates.createNow())}">2026</span> Poseidón Splash Resort · AquaGest</span>
+        <span><a th:href="@{/cartelera}">Cartelera</a> · <a th:href="@{/login}">Iniciar sesión</a> · <a th:href="@{/recuperar}">Recuperar contraseña</a></span>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

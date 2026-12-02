@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Control de aforo - AquaGest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/aquagest.css}">
+</head>
+<body class="app-body">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container app-main">
+
+    <div class="page-head">
+        <div><div class="kicker">Operación</div><h1>Control de aforo</h1><p>Registra el ingreso de visitantes a cada atracción con su manilla.</p></div>
+    </div>
+    <div th:if="${exito}" class="alert-ag ok" role="status"><span>✅</span><span th:text="${exito}"></span></div>
+    <div th:if="${error}" class="alert-ag err" role="alert"><span>⚠️</span><span th:text="${error}"></span></div>
+
+    <div class="panel mb-4">
+        <div class="panel-body">
+            <h2 class="panel-title">Registrar ingreso</h2>
+            <p class="panel-sub">El sistema bloquea el ingreso cuando se llena la capacidad por hora.</p>
+            <form th:action="@{/operador/ingreso}" method="post">
+                <div class="row g-3">
+                    <div class="col-lg-5"><label class="form-label" for="idAtraccion">Atracción</label>
+                        <select id="idAtraccion" name="idAtraccion" class="form-select" required>
+                            <option th:each="a : ${atracciones}" th:value="${a.idAtraccion}" th:text="${a.nombre + ' (Cap/h: ' + a.capacidadHora + ' - ' + a.estado + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-lg-4"><label class="form-label" for="codigoQr">Código de manilla</label><input id="codigoQr" type="text" name="codigoQr" class="form-control" placeholder="Ej: M-1001" required autofocus></div>
+                    <div class="col-lg-3 d-flex align-items-end"><button class="btn btn-act sea w-100">Registrar ingreso</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3" th:each="a : ${atracciones}">
+            <div class="kpi k1">
+                <div class="lbl" th:text="${a.nombre}">Atracción</div>
+                <div class="val" style="font-size:1.5rem" th:text="${a.capacidadHora} + ' /h'">60 /h</div>
+                <div class="mt-2"><span class="tag" th:classappend="${a.estado == 'ACTIVO'} ? 'ok' : 'warn'" th:text="${a.estado}">ACTIVO</span></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <div class="head"><h2>Ingresos registrados</h2><span class="count" th:text="${#lists.size(ultimosIngresos)}">0</span></div>
+        <div class="table-responsive">
+            <table class="table table-ag">
+                <thead><tr><th>Atracción</th><th>Manilla</th><th>Operador</th><th>Hora de ingreso</th></tr></thead>
+                <tbody>
+                    <tr th:each="i : ${ultimosIngresos}">
+                        <td class="fw-semibold" th:text="${i.atraccion.nombre}"></td>
+                        <td><span class="mono" th:text="${i.manilla.codigoQr}"></span></td>
+                        <td th:text="${i.operador.nombreCompleto}"></td>
+                        <td th:text="${#temporals.format(i.fechaHoraIngreso,'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(ultimosIngresos)}"><span class="e-ico">🌊</span>Aún no hay ingresos registrados.</div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

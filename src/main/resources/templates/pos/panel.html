@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Punto de venta - AquaGest</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/aquagest.css}">
+</head>
+<body class="app-body">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="container app-main">
+
+    <div class="page-head">
+        <div><div class="kicker">Punto de venta</div><h1>Consumos y lockers</h1><p>Cobra directamente del saldo de la manilla del visitante.</p></div>
+        <a th:href="@{/reportes/cierre-caja/pdf}" class="btn-export pdf">📄 Exportar cierre (.pdf)</a>
+    </div>
+    <div th:if="${exito}" class="alert-ag ok" role="status"><span>✅</span><span th:text="${exito}"></span></div>
+    <div th:if="${error}" class="alert-ag err" role="alert"><span>⚠️</span><span th:text="${error}"></span></div>
+
+    <div class="panel mb-4">
+        <div class="panel-body">
+            <h2 class="panel-title">Nuevo cobro</h2>
+            <p class="panel-sub">Los lockers y flotadores quedan como «prestados» hasta su devolución.</p>
+            <form th:action="@{/pos/cobrar}" method="post">
+                <div class="row g-3">
+                    <div class="col-md-6 col-xl-2"><label class="form-label" for="codigoQr">Manilla</label><input id="codigoQr" type="text" name="codigoQr" class="form-control" placeholder="M-1001" required autofocus></div>
+                    <div class="col-md-6 col-xl-3"><label class="form-label" for="concepto">Concepto</label><input id="concepto" type="text" name="concepto" class="form-control" placeholder="Almuerzo / Locker #5" required></div>
+                    <div class="col-md-4 col-xl-2"><label class="form-label" for="tipo">Tipo</label>
+                        <select id="tipo" name="tipo" class="form-select">
+                            <option value="ALIMENTO">ALIMENTO</option>
+                            <option value="LOCKER">LOCKER</option>
+                            <option value="FLOTADOR">FLOTADOR</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 col-xl-1"><label class="form-label" for="cantidad">Cant.</label><input id="cantidad" type="number" name="cantidad" value="1" min="1" class="form-control" required></div>
+                    <div class="col-md-5 col-xl-2"><label class="form-label" for="valorTotal">Total</label><div class="input-group"><span class="input-group-text">$</span><input id="valorTotal" type="number" min="1" name="valorTotal" placeholder="25000" class="form-control" required></div></div>
+                    <div class="col-xl-2 d-flex align-items-end"><button class="btn btn-act ok w-100">Cobrar</button></div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <div class="head"><h2>Consumos registrados</h2><span class="count" th:text="${#lists.size(consumos)}">0</span></div>
+        <div class="table-responsive">
+            <table class="table table-ag">
+                <thead><tr><th>Manilla</th><th>Concepto</th><th>Tipo</th><th>Total</th><th>Devolución</th><th>Fecha</th></tr></thead>
+                <tbody>
+                    <tr th:each="c : ${consumos}">
+                        <td><span class="mono" th:text="${c.manilla.codigoQr}"></span></td>
+                        <td class="fw-semibold" th:text="${c.concepto}"></td>
+                        <td><span class="tag info" th:text="${c.tipo}"></span></td>
+                        <td class="money">$<span th:text="${#numbers.formatDecimal(c.valorTotal,1,'POINT',0,'COMMA')}"></span></td>
+                        <td><span class="tag" th:classappend="${c.estadoDevolucion == 'PRESTADO'} ? 'warn' : (${c.estadoDevolucion == 'DEVUELTO'} ? 'ok' : '')" th:text="${c.estadoDevolucion}"></span></td>
+                        <td th:text="${#temporals.format(c.fechaHora,'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(consumos)}"><span class="e-ico">💳</span>Aún no hay consumos registrados.</div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
